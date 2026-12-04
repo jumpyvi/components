@@ -1,13 +1,13 @@
 name: Deploy container
 
 on:
+  workflow_dispatch:
   push:
     branches: [ "master" ]
     paths:
       - 'quadlets/**'
   schedule:
     - cron: '0 0 1,15 * *'
-  workflow_dispatch:
 
 permissions:
   contents: read

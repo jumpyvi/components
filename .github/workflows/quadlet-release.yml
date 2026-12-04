@@ -67,9 +67,9 @@ jobs:
             org.opencontainers.image.title=${{ inputs.name }}
             org.opencontainers.image.description=${{ inputs.description }}
           flavor: |
-            latest=false
+            latest=true
           tags: |
-            type=ref,event=branch
+            type=raw,value=latest,enable={{is_default_branch}}
             type=sha
 
       - name: Build and push image by digest
