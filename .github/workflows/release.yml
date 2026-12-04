@@ -33,8 +33,11 @@ jobs:
         run: |
           cd out
           FILE=$(ls ${{ inputs.name }}_*.raw.zst)
-          VERSION=${FILE#${{ inputs.name }}_}; VERSION=${VERSION%.raw.zst}
+          BASE=${FILE%.raw.zst}
+          ARCH=${BASE##*_}
+          VERSION=${BASE#${{ inputs.name }}_}; VERSION=${VERSION%_"$ARCH"}
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "ARCH=$ARCH" >> "$GITHUB_ENV"
           sha256sum "$FILE" > SHA256SUMS
           cat > "${{ inputs.name }}.transfer" <<EOF
           [Transfer]
@@ -43,12 +46,12 @@ jobs:
           [Source]
           Type=url-file
           Path=https://github.com/${{ github.repository }}/releases/latest/download/
-          MatchPattern=${{ inputs.name }}_@v.raw.zst
+          MatchPattern=${{ inputs.name }}_@v_%a.raw.zst
 
           [Target]
           Type=regular-file
           Path=/var/lib/extensions
-          MatchPattern=${{ inputs.name }}_@v.raw
+          MatchPattern=${{ inputs.name }}_@v_%a.raw
           InstancesMax=1
           EOF
 
@@ -57,4 +60,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${{ inputs.name }}-$VERSION" out/* \
-            --title "${{ inputs.name }} $VERSION" --notes "Automated release" --latest
+            --title "${{ inputs.name }} $VERSION ($ARCH)" --notes "Automated release" --latest
