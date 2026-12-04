@@ -1,0 +1,26 @@
+name: Deploy mkosi
+
+on:
+  push:
+    branches: [ "master" ]
+    paths:
+      - 'quadlets/**'
+  schedule:
+    - cron: '0 0 1,15 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  call-docker-publish:
+    uses: ./.github/workflows/quadlet-release.yml
+    with:
+      dockerfile: quadlets/user/syncthing.Dockerfile
+      name: "syncthing"
+      description: "syncthing container for user quadlet"
