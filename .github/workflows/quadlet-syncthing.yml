@@ -1,4 +1,4 @@
-name: Deploy container
+name: Syncthing quadlet
 
 on:
   workflow_dispatch:
