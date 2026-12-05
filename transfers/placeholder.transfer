@@ -1,0 +1,13 @@
+[Transfer]
+Verify=no
+
+[Source]
+Type=url-file
+Path=https://github.com/jumpyvi/components/releases/latest/download/
+MatchPattern=$APP_@v_%a.raw.zst
+
+[Target]
+Type=regular-file
+Path=/var/lib/extensions
+MatchPattern=$APP_@v_%a.raw
+InstancesMax=2

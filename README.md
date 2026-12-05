@@ -5,8 +5,8 @@ Sysupdate components for apps that are not yet available as a flatpak.
 # What?
 
 Components are sysexts that update independently from your base system, they are mostly static (they do not depend on a specific base system). </br>
-SELinux is not supported, all other x64 glibc OS with systemd >=259.9 are supported. </br>
-Made for elementaryOS and GnomeOS
+
+Made for elementaryOS, GnomeOS and Fedora
 
 # Download a components
 
@@ -19,8 +19,10 @@ Download the sysupdate configuration file
 ```
 APP=nordvpn # app name here, ex: nordvpn
 mkdir -p /etc/sysupdate.$APP.d
-curl -L -o /etc/sysupdate.$APP.d/$APP.transfer \
-  https://github.com/jumpyvi/components/releases/latest/download/$APP.transfer
+
+curl -fsSL https://raw.githubusercontent.com/jumpyvi/components/refs/heads/master/transfers/placeholder.transfer \
+  | sed "s/\$APP/$APP/g" \
+  | sudo tee "/etc/sysupdate.$APP.d/$APP.transfer" > /dev/null
 ```
 
 Download the component
