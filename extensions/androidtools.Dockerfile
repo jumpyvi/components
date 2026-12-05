@@ -63,18 +63,12 @@ RUN printf '%s\n' \
     'SUBSYSTEM=="usb", ATTR{idVendor}=="18d1", MODE="0666", GROUP="plugdev", TAG+="uaccess"' \
     > /rootfs/usr/lib/udev/rules.d/51-android-heimdall.rules
 
-FROM alpine:edge AS builder
-
+FROM registry.fedoraproject.org/fedora:rawhide AS builder
 ENV SYSEXT_NAME=androidtools
-RUN apk add --no-cache erofs-utils zstd
-
 COPY --from=downloader /rootfs /staging/
 
-RUN V=$(date -u +%Y%m%d%H%M%S) && \
-    mkdir -p /staging/usr/lib/extension-release.d && \
-    printf 'ID=_any\nARCHITECTURE=x86-64\n' > /staging/usr/lib/extension-release.d/extension-release.${SYSEXT_NAME}_$V && \
-    mkfs.erofs /${SYSEXT_NAME}_$V.raw /staging && \
-    zstd -7 /${SYSEXT_NAME}_$V.raw
+RUN --mount=type=bind,source=scripts/build-sysexts.sh,target=/usr/local/bin/build-sysexts.sh \
+    /usr/local/bin/build-sysexts.sh
 
 FROM scratch
 COPY --from=builder /*.raw.zst /

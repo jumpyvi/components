@@ -42,18 +42,11 @@ RUN mkdir -p /rootfs/usr/lib/sysusers.d && \
 
 FROM registry.fedoraproject.org/fedora:rawhide AS builder
 ENV SYSEXT_NAME=nordvpn
-RUN dnf install -y --setopt=install_weak_deps=False erofs-utils gawk selinux-policy-targeted systemd zstd
 COPY --from=downloader /rootfs /staging/
-RUN set -eux; \
-    V=$(date -u +%Y%m%d%H%M%S); \
-    SYSEXT_ARCH=$(systemd-analyze architectures | awk '/native/ {print $1}'); \
-    test -n "$SYSEXT_ARCH"; \
-    N=${SYSEXT_NAME}_${V}_${SYSEXT_ARCH}; \
-    mkdir -p /staging/usr/lib/extension-release.d; \
-    printf 'ID=_any\nARCHITECTURE=%s\n' "$SYSEXT_ARCH" > /staging/usr/lib/extension-release.d/extension-release.$N; \
-    test -x /staging/usr/bin/nordvpn && test -x /staging/usr/bin/nordvpnd; \
-    mkfs.erofs --all-root --file-contexts=/etc/selinux/targeted/contexts/files/file_contexts /$N.raw /staging; \
-    zstd -7 /$N.raw
+RUN test -x /staging/usr/bin/nordvpn && test -x /staging/usr/bin/nordvpnd
+
+RUN --mount=type=bind,source=scripts/build-sysexts.sh,target=/usr/local/bin/build-sysexts.sh \
+    /usr/local/bin/build-sysexts.sh
 
 FROM scratch
 COPY --from=builder /*.raw.zst /

@@ -21,15 +21,12 @@ RUN set -eux; \
     printf 'C /var/lib/pentablet/conf 0777 root root - /usr/share/pentablet/conf-default\nZ /var/lib/pentablet/conf 0777 - - -\n' \
     > /rootfs/usr/lib/tmpfiles.d/pentablet.conf
 
-FROM alpine:edge AS builder
+FROM registry.fedoraproject.org/fedora:rawhide AS builder
 ENV SYSEXT_NAME=xppen
-RUN apk add --no-cache erofs-utils zstd
 COPY --from=downloader /rootfs /staging/
-RUN V=$(date -u +%Y%m%d%H%M%S) && \
-    mkdir -p /staging/usr/lib/extension-release.d && \
-    printf 'ID=_any\nARCHITECTURE=x86-64\n' > /staging/usr/lib/extension-release.d/extension-release.${SYSEXT_NAME}_$V && \
-    mkfs.erofs /${SYSEXT_NAME}_$V.raw /staging && \
-    zstd -7 /${SYSEXT_NAME}_$V.raw
+
+RUN --mount=type=bind,source=scripts/build-sysexts.sh,target=/usr/local/bin/build-sysexts.sh \
+    /usr/local/bin/build-sysexts.sh
 
 FROM scratch
 COPY --from=builder /*.raw.zst /
