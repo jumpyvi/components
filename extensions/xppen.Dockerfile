@@ -25,8 +25,8 @@ FROM registry.fedoraproject.org/fedora:rawhide AS builder
 ENV SYSEXT_NAME=xppen
 COPY --from=downloader /rootfs /staging/
 
-RUN --mount=type=bind,source=scripts/build-sysexts.sh,target=/usr/local/bin/build-sysexts.sh \
-    /usr/local/bin/build-sysexts.sh
+ADD --chmod=0755 https://raw.githubusercontent.com/jumpyvi/components/refs/heads/master/extensions/scripts/build-sysexts.sh /usr/local/bin/build-sysext
+RUN build-sysext
 
 FROM scratch
 COPY --from=builder /*.raw.zst /
