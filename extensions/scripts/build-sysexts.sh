@@ -12,7 +12,7 @@ test -n "$SYSEXT_ARCH"
 
 N="${SYSEXT_NAME}_${V}_${SYSEXT_ARCH}"
 mkdir -p /staging/usr/lib/extension-release.d
-printf 'ID=_any\nARCHITECTURE=%s\n' "$SYSEXT_ARCH" \
+printf 'ID=_any\nARCHITECTURE=%s\nEXTENSION_RELOAD_MANAGER=1\n' "$SYSEXT_ARCH" \
     > "/staging/usr/lib/extension-release.d/extension-release.${N}"
 
 mkfs.erofs --all-root \

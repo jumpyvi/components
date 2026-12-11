@@ -40,6 +40,9 @@ RUN set -eux; \
 RUN mkdir -p /rootfs/usr/lib/sysusers.d && \
     echo 'g nordvpn -' > /rootfs/usr/lib/sysusers.d/nordvpn.conf
 
+RUN systemctl enable nordvpnd
+
+
 FROM registry.fedoraproject.org/fedora:rawhide AS builder
 ENV SYSEXT_NAME=nordvpn
 COPY --from=downloader /rootfs /staging/
